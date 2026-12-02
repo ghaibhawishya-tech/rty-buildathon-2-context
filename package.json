@@ -1,1 +1,1 @@
-{"name":"small-bets","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite build && vite preview --host 0.0.0.0","start":"vite build && vite preview --host 0.0.0.0","build":"vite build"},"devDependencies":{"vite":"^8.0.0"}}
+{"name":"frame-shift","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite build && node server/server.mjs","start":"vite build && node server/server.mjs","build":"vite build","test":"node --test tests/harness.test.mjs"},"devDependencies":{"vite":"^8.0.0"}}
