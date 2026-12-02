@@ -2,34 +2,42 @@
 
 **Track 03 · Video generation** · Team Context: Bhawishya Ghai, Aanya Jain, Bhanu Uday Anand.
 
-FRAME / SHIFT turns a short creative brief into a three-scene animated typography film. Choose a visual template, review the treatment, approve a local render, and download a 9-second WebM.
+A local motion studio where Codex writes a short scene program, the harness checks it, and ElevenLabs can narrate the resulting animated film.
 
-**Live link:** Not deployed yet. **Demo video:** Not recorded yet. These are required for submission; a localhost link is not public.
+**Public live link:** Not deployed. **Demo video:** Not recorded. A local demo is not a public submission.
 
-## Run
+## Run the demo
 
-Requires Node.js 20+ and a modern Chrome or Edge browser.
+Requires Node.js 20+, a modern Chrome or Edge browser, and the Codex CLI installed and signed in. From this folder:
 
 ```sh
 npm install
 npm start
 ```
 
-Open the URL printed in the terminal. Without a key, the app clearly labels its deterministic template planner **offline demo**. It still renders a real video, but it is not AI planning.
+Open the printed `localhost` URL. Click **Let Codex direct**, review the three scenes, then **Approve & render**. Codex runs in an ephemeral read-only session and returns a constrained JSON motion program; the app interprets that program and does not execute model-generated JavaScript. The video is a motion-typography animation, not generated live-action footage.
 
-For the AI harness, set `OPENAI_API_KEY` in the server environment before running `npm start`; optionally set `OPENAI_MODEL` (default `gpt-4o-mini`). The UI identifies model mode and warns that planning sends the brief to the provider and may incur charges. Do not commit keys. This model integration requires a valid API key and has not been verified without one.
+### Add a natural voice
 
-## The harness
+The ElevenLabs API key is not included. Set `ELEVENLABS_API_KEY` in the environment used to start the server, and restart the app. For example, enter the following into your own terminal, replacing the placeholder locally (do not paste your key into chat or commit it):
 
-- **Model:** AI planning proposes three scenes as structured JSON. The offline fallback is explicitly identified as a template, not an AI agent.
-- **Tools:** brief guard, structured plan validator, browser canvas renderer and WebM recorder. The video is animated typography, not generated live-action footage or an editor for uploaded footage. There is no audio.
-- **Memory:** brief, selected template and latest treatment are stored in browser local storage. A new page session retains the brief and template; generation is repeated for a new treatment.
-- **Loop:** the server validates scene count and text length. If a model response fails validation or parsing, it sends feedback and retries once; after two failures it stops instead of silently inventing a result.
-- **Guardrails:** user approval precedes the paid model call and local rendering. There is no publishing, scraping, uploading media, or automatic spending. A small keyword check blocks some impersonation and non-consensual requests; this is not comprehensive safety moderation. The model is instructed not to invent claims, infer protected traits, or use stereotypes. Users must review the plan before rendering; the system cannot verify every factual claim or detect every harmful request.
-- **Privacy:** demo mode does not send the brief to a model. AI mode sends the brief to the configured model provider. Local storage is device-specific.
+```sh
+export ELEVENLABS_API_KEY='your-key-here'
+npm start
+```
 
-## Checks
+Optionally set `ELEVENLABS_VOICE_ID` to a voice you have permission to use. The default is ElevenLabs' George voice (`JBFqnCBsd6RMkjVDRZzb`). Review or edit the narration script, click **Generate voice** (this uses ElevenLabs credits), then render. The voice is mixed into the downloaded WebM. Without a key the voice button is disabled and silent video remains available. A live ElevenLabs call has not been tested in this workspace because no key is configured.
 
-`npm test` checks retry behavior, plan validation, demo labeling, and that several identity variations are not blocked differently by the simple guard. This is a limited guard test, not proof of absence of bias. `npm run build` checks the frontend build. Dependencies: Vite; browser Canvas/MediaRecorder APIs; optional OpenAI API.
+## Harness and differentiation
 
-The supplied `RTY-BRIEF.md` and original `START.md` are preserved. Registration, repository visibility, public live link, public demo video and eligibility timing must be confirmed separately.
+- **Codex as director:** the model writes a three-scene program: copy, narration, entrance movement and a visual motif. Each scene can move and behave differently. The **creative direction** and the scene instructions are visible in the studio.
+- **Tools and loop:** input guard → Codex → schema/length validation → one repair attempt if needed → human review → canvas renderer → optional ElevenLabs voice tool → local audio/video mux. The model cannot run generated code through this renderer. Codex itself runs with a read-only sandbox.
+- **Memory:** the brief, selected style, treatment and activity trace are saved in browser local storage. Changing the brief or style invalidates the previous treatment. Audio is kept only for the current page session.
+- **Consent and guardrails:** users explicitly start Codex and voice generation; voice generation may spend credits. Neither video nor brief is published automatically. The local server binds to localhost and rejects cross-origin calls. The input keyword guard and model instructions are limited and do not replace human review; they cannot guarantee detection of every harmful request or factual error. Don't enter private information without consent.
+- **Honest fallback:** if Codex isn't installed, the app labels its deterministic template as an offline demo. A missing ElevenLabs key disables voice generation rather than pretending it worked.
+
+## Validation
+
+`npm test` checks plan repair, scene validation, limited identity-neutral guard cases, and the ElevenLabs client adapter with a mock. These tests do not establish the absence of bias or prove a live ElevenLabs API call succeeds. `npm run build` builds the frontend. Dependencies: Vite, ElevenLabs JavaScript SDK, Codex CLI, and browser Canvas, Web Audio and MediaRecorder APIs.
+
+The original `RTY-BRIEF.md` and `START.md` are preserved. Registration, repository visibility, public live link, public demo video, and eligibility timing need separate confirmation.
